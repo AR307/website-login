@@ -55,6 +55,9 @@ export interface CommonCopy {
   loading: string
   orContinue: string
   googleAction: string
+  googleFeedback: string
+  showPassword: string
+  hidePassword: string
 }
 
 export interface LoginCopy {
@@ -120,5 +123,5 @@ export interface AuthPageProps {
 
 export interface FormBanner {
   tone: 'success' | 'info'
-  message: string
+  key: 'success' | 'forgot' | 'google'
 }

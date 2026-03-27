@@ -8,6 +8,8 @@ interface PasswordFieldProps {
   placeholder: string
   value: string
   error?: string
+  showLabel: string
+  hideLabel: string
   onChange: (value: string) => void
 }
 
@@ -17,6 +19,8 @@ export function PasswordField({
   placeholder,
   value,
   error,
+  showLabel,
+  hideLabel,
   onChange,
 }: PasswordFieldProps) {
   const [visible, setVisible] = useState(false)
@@ -38,7 +42,7 @@ export function PasswordField({
           type="button"
           className="field__toggle"
           onClick={() => setVisible((current) => !current)}
-          aria-label={visible ? 'Hide password' : 'Show password'}
+          aria-label={visible ? hideLabel : showLabel}
         >
           {visible ? <EyeOff size={18} /> : <Eye size={18} />}
         </button>

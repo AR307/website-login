@@ -2,16 +2,17 @@ import { CheckCircle2, Sparkles } from 'lucide-react'
 import type { FormBanner } from '../../types/auth'
 
 interface StatusBannerProps {
-  banner: FormBanner
+  tone: FormBanner['tone']
+  message: string
 }
 
-export function StatusBanner({ banner }: StatusBannerProps) {
-  const Icon = banner.tone === 'success' ? CheckCircle2 : Sparkles
+export function StatusBanner({ tone, message }: StatusBannerProps) {
+  const Icon = tone === 'success' ? CheckCircle2 : Sparkles
 
   return (
-    <div className={`status-banner status-banner--${banner.tone}`} role="status">
+    <div className={`status-banner status-banner--${tone}`} role="status">
       <Icon size={18} aria-hidden="true" />
-      <span>{banner.message}</span>
+      <span>{message}</span>
     </div>
   )
 }

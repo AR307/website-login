@@ -26,6 +26,15 @@ export function LoginPage({ locale, setLocale, copy }: AuthPageProps) {
   const [banner, setBanner] = useState<FormBanner | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
+  const bannerMessage =
+    banner?.key === 'success'
+      ? copy.login.successMessage
+      : banner?.key === 'forgot'
+        ? copy.login.forgotFeedback
+        : banner?.key === 'google'
+          ? copy.common.googleFeedback
+          : null
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const nextErrors = validateLogin(formData, copy.validation)
@@ -39,7 +48,7 @@ export function LoginPage({ locale, setLocale, copy }: AuthPageProps) {
     setIsSubmitting(true)
     await wait(850)
     setIsSubmitting(false)
-    setBanner({ tone: 'success', message: copy.login.successMessage })
+    setBanner({ tone: 'success', key: 'success' })
   }
 
   return (
@@ -52,11 +61,11 @@ export function LoginPage({ locale, setLocale, copy }: AuthPageProps) {
       <section className="auth-card">
         <div className="auth-card__header">
           <span className="auth-card__badge">{copy.login.badge}</span>
-          <h2>{copy.login.title}</h2>
+          <h1>{copy.login.title}</h1>
           <p>{copy.login.subtitle}</p>
         </div>
 
-        {banner ? <StatusBanner banner={banner} /> : null}
+        {banner && bannerMessage ? <StatusBanner tone={banner.tone} message={bannerMessage} /> : null}
 
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
           <InputField
@@ -82,6 +91,8 @@ export function LoginPage({ locale, setLocale, copy }: AuthPageProps) {
             placeholder={copy.login.passwordPlaceholder}
             value={formData.password}
             error={errors.password}
+            showLabel={copy.common.showPassword}
+            hideLabel={copy.common.hidePassword}
             onChange={(password) => {
               setFormData((current) => ({ ...current, password }))
               setErrors((current) => ({ ...current, password: undefined }))
@@ -100,7 +111,7 @@ export function LoginPage({ locale, setLocale, copy }: AuthPageProps) {
             <button
               type="button"
               className="text-link"
-              onClick={() => setBanner({ tone: 'info', message: copy.login.forgotFeedback })}
+              onClick={() => setBanner({ tone: 'info', key: 'forgot' })}
             >
               {copy.login.forgotPassword}
             </button>
@@ -115,7 +126,10 @@ export function LoginPage({ locale, setLocale, copy }: AuthPageProps) {
           <span>{copy.common.orContinue}</span>
         </div>
 
-        <ThirdPartyButton label={copy.common.googleAction} />
+        <ThirdPartyButton
+          label={copy.common.googleAction}
+          onClick={() => setBanner({ tone: 'info', key: 'google' })}
+        />
 
         <p className="auth-card__footer">
           {copy.login.switchPrompt}{' '}

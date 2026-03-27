@@ -9,6 +9,9 @@ export const messages: Record<'zh' | 'en', LocaleMessages> = {
       loading: '正在准备邮箱工作台...',
       orContinue: '或使用快捷入口',
       googleAction: '使用 Google 继续',
+      googleFeedback: 'Google 登录当前为演示入口，后续可在这里接入第三方认证流程。',
+      showPassword: '显示密码',
+      hidePassword: '隐藏密码',
     },
     brand: {
       productName: 'MailPilot',
@@ -104,6 +107,9 @@ export const messages: Record<'zh' | 'en', LocaleMessages> = {
       loading: 'Preparing your inbox command deck...',
       orContinue: 'or use a quick entry',
       googleAction: 'Continue with Google',
+      googleFeedback: 'Google sign-in is a demo entry for now and can be wired to OAuth later.',
+      showPassword: 'Show password',
+      hidePassword: 'Hide password',
     },
     brand: {
       productName: 'MailPilot',

@@ -40,7 +40,7 @@ export function AuthShell({
         <span className="glass-pill">{pageBadge}</span>
 
         <div className="brand-panel__copy">
-          <h1>{copy.brand.title}</h1>
+          <p className="brand-panel__title">{copy.brand.title}</p>
           <p>{copy.brand.description}</p>
         </div>
 

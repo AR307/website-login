@@ -1,10 +1,11 @@
 interface ThirdPartyButtonProps {
   label: string
+  onClick: () => void
 }
 
-export function ThirdPartyButton({ label }: ThirdPartyButtonProps) {
+export function ThirdPartyButton({ label, onClick }: ThirdPartyButtonProps) {
   return (
-    <button type="button" className="secondary-button secondary-button--icon">
+    <button type="button" className="secondary-button secondary-button--icon" onClick={onClick}>
       <svg
         viewBox="0 0 24 24"
         width="20"

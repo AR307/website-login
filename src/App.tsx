@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { messages } from './content/messages'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
@@ -10,6 +10,7 @@ const LOCALE_STORAGE_KEY = 'mailpilot-locale'
 const isLocale = (value: string | null): value is Locale => value === 'zh' || value === 'en'
 
 export default function App() {
+  const location = useLocation()
   const [locale, setLocale] = useState<Locale>(() => {
     if (typeof window === 'undefined') {
       return 'zh'
@@ -25,6 +26,13 @@ export default function App() {
   }, [locale])
 
   const copy = useMemo(() => messages[locale], [locale])
+
+  useEffect(() => {
+    const pageTitle =
+      location.pathname === '/register' ? copy.register.title : copy.login.title
+
+    document.title = `${copy.brand.productName} | ${pageTitle}`
+  }, [copy, location.pathname])
 
   return (
     <Routes>

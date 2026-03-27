@@ -7,11 +7,11 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   --bg: #f6f8ff;
-  --text: #5f6f86;
+  --text: #52627c;
   --text-strong: #182537;
-  --text-soft: #8b9bb2;
+  --text-soft: #61738f;
   --sky: #62a8ff;
-  --sky-strong: #2583ff;
+  --sky-strong: #165fc8;
   --teal: #53d2c0;
   --sun: #ffbf7d;
   --danger: #d35d7c;
@@ -207,15 +207,15 @@ a {
   max-width: 38rem;
 }
 
-.brand-panel__copy h1,
-.auth-card h2 {
+.brand-panel__title,
+.auth-card h1 {
   margin: 0;
   color: var(--text-strong);
   font-family: 'Syne', sans-serif;
   letter-spacing: -0.05em;
 }
 
-.brand-panel__copy h1 {
+.brand-panel__title {
   font-size: clamp(2.6rem, 4vw, 4.8rem);
   line-height: 0.98;
 }
@@ -524,7 +524,7 @@ a {
   margin-bottom: 22px;
 }
 
-.auth-card__header h2 {
+.auth-card__header h1 {
   margin-top: 18px;
   font-size: clamp(2rem, 4vw, 2.8rem);
   line-height: 0.95;
@@ -689,6 +689,12 @@ a {
   transform: scale(1);
 }
 
+.checkbox-field__label input:focus-visible + .checkbox-field__box {
+  outline: 3px solid rgba(37, 131, 255, 0.26);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(98, 168, 255, 0.14);
+}
+
 .checkbox-field__text {
   font-size: 0.92rem;
 }
@@ -841,7 +847,7 @@ a:focus-visible {
     padding: 24px;
   }
 
-  .brand-panel__copy h1 {
+  .brand-panel__title {
     font-size: clamp(2.3rem, 10vw, 3.6rem);
   }
 
@@ -880,7 +886,7 @@ a:focus-visible {
     border-radius: 24px;
   }
 
-  .auth-card__header h2 {
+  .auth-card__header h1 {
     font-size: 1.85rem;
   }
 

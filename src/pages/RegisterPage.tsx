@@ -33,6 +33,13 @@ export function RegisterPage({ locale, setLocale, copy }: AuthPageProps) {
   const [banner, setBanner] = useState<FormBanner | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
+  const bannerMessage =
+    banner?.key === 'success'
+      ? copy.register.successMessage
+      : banner?.key === 'google'
+        ? copy.common.googleFeedback
+        : null
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const nextErrors = validateRegister(formData, copy.validation)
@@ -46,7 +53,7 @@ export function RegisterPage({ locale, setLocale, copy }: AuthPageProps) {
     setIsSubmitting(true)
     await wait(900)
     setIsSubmitting(false)
-    setBanner({ tone: 'success', message: copy.register.successMessage })
+    setBanner({ tone: 'success', key: 'success' })
   }
 
   return (
@@ -59,11 +66,11 @@ export function RegisterPage({ locale, setLocale, copy }: AuthPageProps) {
       <section className="auth-card">
         <div className="auth-card__header">
           <span className="auth-card__badge">{copy.register.badge}</span>
-          <h2>{copy.register.title}</h2>
+          <h1>{copy.register.title}</h1>
           <p>{copy.register.subtitle}</p>
         </div>
 
-        {banner ? <StatusBanner banner={banner} /> : null}
+        {banner && bannerMessage ? <StatusBanner tone={banner.tone} message={bannerMessage} /> : null}
 
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
           <InputField
@@ -106,6 +113,8 @@ export function RegisterPage({ locale, setLocale, copy }: AuthPageProps) {
             placeholder={copy.register.passwordPlaceholder}
             value={formData.password}
             error={errors.password}
+            showLabel={copy.common.showPassword}
+            hideLabel={copy.common.hidePassword}
             onChange={(password) => {
               setFormData((current) => ({ ...current, password }))
               setErrors((current) => ({
@@ -126,11 +135,16 @@ export function RegisterPage({ locale, setLocale, copy }: AuthPageProps) {
             placeholder={copy.register.confirmPasswordPlaceholder}
             value={formData.confirmPassword}
             error={errors.confirmPassword}
+            showLabel={copy.common.showPassword}
+            hideLabel={copy.common.hidePassword}
             onChange={(confirmPassword) => {
               setFormData((current) => ({ ...current, confirmPassword }))
               setErrors((current) => ({
                 ...current,
-                confirmPassword: undefined,
+                confirmPassword:
+                  confirmPassword && confirmPassword !== formData.password
+                    ? copy.validation.passwordMismatch
+                    : undefined,
               }))
               setBanner(null)
             }}
@@ -156,7 +170,10 @@ export function RegisterPage({ locale, setLocale, copy }: AuthPageProps) {
           <span>{copy.common.orContinue}</span>
         </div>
 
-        <ThirdPartyButton label={copy.common.googleAction} />
+        <ThirdPartyButton
+          label={copy.common.googleAction}
+          onClick={() => setBanner({ tone: 'info', key: 'google' })}
+        />
 
         <p className="auth-card__footer">
           {copy.register.switchPrompt}{' '}
