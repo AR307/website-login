@@ -14,9 +14,6 @@ export interface RegisterFormData {
   acceptTerms: boolean
 }
 
-export type LoginFormErrors = Partial<Record<keyof LoginFormData, string>>
-export type RegisterFormErrors = Partial<Record<keyof RegisterFormData, string>>
-
 export interface BrandMetric {
   value: string
   label: string
@@ -106,6 +103,11 @@ export interface ValidationCopy {
   passwordMismatch: string
   acceptTermsRequired: string
 }
+
+export type ValidationMessageKey = keyof ValidationCopy
+
+export type LoginFormErrors = Partial<Record<keyof LoginFormData, ValidationMessageKey>>
+export type RegisterFormErrors = Partial<Record<keyof RegisterFormData, ValidationMessageKey>>
 
 export interface LocaleMessages {
   common: CommonCopy

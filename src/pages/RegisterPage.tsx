@@ -12,6 +12,7 @@ import type {
   FormBanner,
   RegisterFormData,
   RegisterFormErrors,
+  ValidationMessageKey,
 } from '../types/auth'
 import { validateRegister } from '../utils/validation'
 
@@ -27,6 +28,11 @@ const initialErrors: RegisterFormErrors = {}
 
 const wait = (duration: number) => new Promise((resolve) => setTimeout(resolve, duration))
 
+const resolveError = (
+  key: ValidationMessageKey | undefined,
+  messages: AuthPageProps['copy']['validation'],
+) => (key ? messages[key] : undefined)
+
 export function RegisterPage({ locale, setLocale, copy }: AuthPageProps) {
   const [formData, setFormData] = useState<RegisterFormData>(initialState)
   const [errors, setErrors] = useState<RegisterFormErrors>(initialErrors)
@@ -40,9 +46,39 @@ export function RegisterPage({ locale, setLocale, copy }: AuthPageProps) {
         ? copy.common.googleFeedback
         : null
 
+  const emailError = resolveError(errors.email, copy.validation)
+  const usernameError = resolveError(errors.username, copy.validation)
+  const passwordError = resolveError(errors.password, copy.validation)
+  const confirmPasswordError = resolveError(errors.confirmPassword, copy.validation)
+  const acceptTermsError = resolveError(errors.acceptTerms, copy.validation)
+
+  const updateField = <K extends keyof RegisterFormData>(
+    field: K,
+    value: RegisterFormData[K],
+    relatedFields: (keyof RegisterFormErrors)[] = [field],
+  ) => {
+    const nextFormData = { ...formData, [field]: value }
+    const nextErrors = validateRegister(nextFormData)
+
+    setFormData(nextFormData)
+    setErrors((current) => {
+      const merged = { ...current }
+
+      for (const relatedField of relatedFields) {
+        merged[relatedField] =
+          current[relatedField] || relatedField === 'confirmPassword'
+            ? nextErrors[relatedField]
+            : undefined
+      }
+
+      return merged
+    })
+    setBanner(null)
+  }
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const nextErrors = validateRegister(formData, copy.validation)
+    const nextErrors = validateRegister(formData)
     setErrors(nextErrors)
 
     if (Object.keys(nextErrors).length > 0) {
@@ -81,13 +117,8 @@ export function RegisterPage({ locale, setLocale, copy }: AuthPageProps) {
             placeholder={copy.register.emailPlaceholder}
             autoComplete="email"
             icon={Mail}
-            error={errors.email}
-            onChange={(event) => {
-              const email = event.target.value
-              setFormData((current) => ({ ...current, email }))
-              setErrors((current) => ({ ...current, email: undefined }))
-              setBanner(null)
-            }}
+            error={emailError}
+            onChange={(event) => updateField('email', event.target.value)}
           />
 
           <InputField
@@ -98,13 +129,8 @@ export function RegisterPage({ locale, setLocale, copy }: AuthPageProps) {
             placeholder={copy.register.usernamePlaceholder}
             autoComplete="nickname"
             icon={UserRound}
-            error={errors.username}
-            onChange={(event) => {
-              const username = event.target.value
-              setFormData((current) => ({ ...current, username }))
-              setErrors((current) => ({ ...current, username: undefined }))
-              setBanner(null)
-            }}
+            error={usernameError}
+            onChange={(event) => updateField('username', event.target.value)}
           />
 
           <PasswordField
@@ -112,21 +138,12 @@ export function RegisterPage({ locale, setLocale, copy }: AuthPageProps) {
             label={copy.register.passwordLabel}
             placeholder={copy.register.passwordPlaceholder}
             value={formData.password}
-            error={errors.password}
+            error={passwordError}
             showLabel={copy.common.showPassword}
             hideLabel={copy.common.hidePassword}
-            onChange={(password) => {
-              setFormData((current) => ({ ...current, password }))
-              setErrors((current) => ({
-                ...current,
-                password: undefined,
-                confirmPassword:
-                  formData.confirmPassword && password !== formData.confirmPassword
-                    ? copy.validation.passwordMismatch
-                    : undefined,
-              }))
-              setBanner(null)
-            }}
+            onChange={(password) =>
+              updateField('password', password, ['password', 'confirmPassword'])
+            }
           />
 
           <PasswordField
@@ -134,31 +151,20 @@ export function RegisterPage({ locale, setLocale, copy }: AuthPageProps) {
             label={copy.register.confirmPasswordLabel}
             placeholder={copy.register.confirmPasswordPlaceholder}
             value={formData.confirmPassword}
-            error={errors.confirmPassword}
+            error={confirmPasswordError}
             showLabel={copy.common.showPassword}
             hideLabel={copy.common.hidePassword}
-            onChange={(confirmPassword) => {
-              setFormData((current) => ({ ...current, confirmPassword }))
-              setErrors((current) => ({
-                ...current,
-                confirmPassword:
-                  confirmPassword && confirmPassword !== formData.password
-                    ? copy.validation.passwordMismatch
-                    : undefined,
-              }))
-              setBanner(null)
-            }}
+            onChange={(confirmPassword) =>
+              updateField('confirmPassword', confirmPassword, ['confirmPassword'])
+            }
           />
 
           <CheckboxField
             id="accept-terms"
             checked={formData.acceptTerms}
             label={copy.register.acceptTerms}
-            error={errors.acceptTerms}
-            onChange={(acceptTerms) => {
-              setFormData((current) => ({ ...current, acceptTerms }))
-              setErrors((current) => ({ ...current, acceptTerms: undefined }))
-            }}
+            error={acceptTermsError}
+            onChange={(acceptTerms) => updateField('acceptTerms', acceptTerms)}
           />
 
           <button type="submit" className="primary-button" disabled={isSubmitting}>

@@ -31,13 +31,28 @@ export function LoginPage({ locale, setLocale, copy }: AuthPageProps) {
       ? copy.login.successMessage
       : banner?.key === 'forgot'
         ? copy.login.forgotFeedback
-        : banner?.key === 'google'
+      : banner?.key === 'google'
           ? copy.common.googleFeedback
           : null
 
+  const emailError = errors.email ? copy.validation[errors.email] : undefined
+  const passwordError = errors.password ? copy.validation[errors.password] : undefined
+
+  const updateField = <K extends keyof LoginFormData>(field: K, value: LoginFormData[K]) => {
+    const nextFormData = { ...formData, [field]: value }
+    const nextErrors = validateLogin(nextFormData)
+
+    setFormData(nextFormData)
+    setErrors((current) => ({
+      ...current,
+      [field]: current[field] ? nextErrors[field] : undefined,
+    }))
+    setBanner(null)
+  }
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const nextErrors = validateLogin(formData, copy.validation)
+    const nextErrors = validateLogin(formData)
     setErrors(nextErrors)
 
     if (Object.keys(nextErrors).length > 0) {
@@ -76,13 +91,8 @@ export function LoginPage({ locale, setLocale, copy }: AuthPageProps) {
             placeholder={copy.login.emailPlaceholder}
             autoComplete="email"
             icon={Mail}
-            error={errors.email}
-            onChange={(event) => {
-              const email = event.target.value
-              setFormData((current) => ({ ...current, email }))
-              setErrors((current) => ({ ...current, email: undefined }))
-              setBanner(null)
-            }}
+            error={emailError}
+            onChange={(event) => updateField('email', event.target.value)}
           />
 
           <PasswordField
@@ -90,14 +100,10 @@ export function LoginPage({ locale, setLocale, copy }: AuthPageProps) {
             label={copy.login.passwordLabel}
             placeholder={copy.login.passwordPlaceholder}
             value={formData.password}
-            error={errors.password}
+            error={passwordError}
             showLabel={copy.common.showPassword}
             hideLabel={copy.common.hidePassword}
-            onChange={(password) => {
-              setFormData((current) => ({ ...current, password }))
-              setErrors((current) => ({ ...current, password: undefined }))
-              setBanner(null)
-            }}
+            onChange={(password) => updateField('password', password)}
           />
 
           <div className="auth-form__row">
