@@ -1,13 +1,13 @@
-import { CheckCircle2, Sparkles } from 'lucide-react'
-import type { FormBanner } from '../../types/auth'
+import { AlertTriangle, CheckCircle2, Sparkles } from 'lucide-react'
+import type { StatusBannerTone } from '../../types/auth'
 
 interface StatusBannerProps {
-  tone: FormBanner['tone']
+  tone: StatusBannerTone
   message: string
 }
 
 export function StatusBanner({ tone, message }: StatusBannerProps) {
-  const Icon = tone === 'success' ? CheckCircle2 : Sparkles
+  const Icon = tone === 'success' ? CheckCircle2 : tone === 'error' ? AlertTriangle : Sparkles
 
   return (
     <div className={`status-banner status-banner--${tone}`} role="status">

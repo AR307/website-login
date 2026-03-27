@@ -1,18 +1,20 @@
 import { Mail, UserRound } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { AuthShell } from '../components/auth/AuthShell'
 import { CheckboxField } from '../components/ui/CheckboxField'
 import { InputField } from '../components/ui/InputField'
 import { PasswordField } from '../components/ui/PasswordField'
 import { StatusBanner } from '../components/ui/StatusBanner'
 import { ThirdPartyButton } from '../components/ui/ThirdPartyButton'
+import { useAuth } from '../context/AuthProvider'
+import { resolveAuthFeedback } from '../lib/authFeedback'
+import { resolveFieldError } from '../lib/formErrors'
 import type {
   AuthPageProps,
-  FormBanner,
   RegisterFormData,
   RegisterFormErrors,
-  ValidationMessageKey,
+  StatusBannerState,
 } from '../types/auth'
 import { validateRegister } from '../utils/validation'
 
@@ -26,31 +28,18 @@ const initialState: RegisterFormData = {
 
 const initialErrors: RegisterFormErrors = {}
 
-const wait = (duration: number) => new Promise((resolve) => setTimeout(resolve, duration))
-
-const resolveError = (
-  key: ValidationMessageKey | undefined,
-  messages: AuthPageProps['copy']['validation'],
-) => (key ? messages[key] : undefined)
-
 export function RegisterPage({ locale, setLocale, copy }: AuthPageProps) {
+  const navigate = useNavigate()
+  const { register } = useAuth()
   const [formData, setFormData] = useState<RegisterFormData>(initialState)
   const [errors, setErrors] = useState<RegisterFormErrors>(initialErrors)
-  const [banner, setBanner] = useState<FormBanner | null>(null)
+  const [banner, setBanner] = useState<StatusBannerState | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
-
-  const bannerMessage =
-    banner?.key === 'success'
-      ? copy.register.successMessage
-      : banner?.key === 'google'
-        ? copy.common.googleFeedback
-        : null
-
-  const emailError = resolveError(errors.email, copy.validation)
-  const usernameError = resolveError(errors.username, copy.validation)
-  const passwordError = resolveError(errors.password, copy.validation)
-  const confirmPasswordError = resolveError(errors.confirmPassword, copy.validation)
-  const acceptTermsError = resolveError(errors.acceptTerms, copy.validation)
+  const emailError = resolveFieldError(errors.email, copy.validation)
+  const usernameError = resolveFieldError(errors.username, copy.validation)
+  const passwordError = resolveFieldError(errors.password, copy.validation)
+  const confirmPasswordError = resolveFieldError(errors.confirmPassword, copy.validation)
+  const acceptTermsError = resolveFieldError(errors.acceptTerms, copy.validation)
 
   const updateField = <K extends keyof RegisterFormData>(
     field: K,
@@ -66,7 +55,9 @@ export function RegisterPage({ locale, setLocale, copy }: AuthPageProps) {
 
       for (const relatedField of relatedFields) {
         merged[relatedField] =
-          current[relatedField] || relatedField === 'confirmPassword'
+          current[relatedField] !== undefined ||
+          relatedField === field ||
+          (field === 'password' && relatedField === 'confirmPassword')
             ? nextErrors[relatedField]
             : undefined
       }
@@ -87,9 +78,24 @@ export function RegisterPage({ locale, setLocale, copy }: AuthPageProps) {
     }
 
     setIsSubmitting(true)
-    await wait(900)
-    setIsSubmitting(false)
-    setBanner({ tone: 'success', key: 'success' })
+    try {
+      const result = await register({
+        email: formData.email.trim(),
+        username: formData.username.trim(),
+        password: formData.password,
+      })
+
+      if (result.ok) {
+        navigate('/inbox', { replace: true })
+        return
+      }
+
+      const feedback = resolveAuthFeedback(locale, result.error, copy.validation)
+      setErrors(feedback.fieldErrors)
+      setBanner({ tone: 'error', message: feedback.message })
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -106,7 +112,7 @@ export function RegisterPage({ locale, setLocale, copy }: AuthPageProps) {
           <p>{copy.register.subtitle}</p>
         </div>
 
-        {banner && bannerMessage ? <StatusBanner tone={banner.tone} message={bannerMessage} /> : null}
+        {banner ? <StatusBanner tone={banner.tone} message={banner.message} /> : null}
 
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
           <InputField
@@ -178,7 +184,7 @@ export function RegisterPage({ locale, setLocale, copy }: AuthPageProps) {
 
         <ThirdPartyButton
           label={copy.common.googleAction}
-          onClick={() => setBanner({ tone: 'info', key: 'google' })}
+          onClick={() => setBanner({ tone: 'info', message: copy.common.googleFeedback })}
         />
 
         <p className="auth-card__footer">

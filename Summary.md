@@ -10,8 +10,13 @@
 - `src/content/messages.ts`：中英文案中心，统一管理品牌文案、表单文案和校验文案。
 - `src/components/auth/AuthShell.tsx`：认证页共享外壳，负责品牌展示区、语言切换与双栏布局。
 - `src/components/ui/*`：表单输入、密码显隐、复选框、状态提示、第三方按钮等基础 UI。
-- `src/pages/LoginPage.tsx`：登录页表单状态、登录校验与演示反馈。
-- `src/pages/RegisterPage.tsx`：注册页表单状态、注册校验与演示反馈。
+- `src/pages/LoginPage.tsx`：登录页表单状态、登录校验、真实认证提交与错误回填。
+- `src/pages/RegisterPage.tsx`：注册页表单状态、注册校验、真实认证提交与错误回填。
+- `src/pages/InboxPage.tsx`：登录后的最小受保护页面，展示当前用户信息并提供退出入口。
+- `src/context/AuthProvider.tsx`：前端认证状态中心，负责 `/api/auth/me` 初始化、登录、注册与登出。
+- `src/components/auth/RouteGuards.tsx`：路由守卫，分别处理公开页和受保护页的访问控制。
+- `src/lib/authApi.ts`：前端对 `/api/auth/*` 的统一请求封装，自动携带 `credentials: 'include'` 与 `X-Locale`。
+- `src/lib/authFeedback.ts` / `src/lib/formErrors.ts`：认证失败反馈与字段错误消息归一化工具。
 - `src/utils/validation.ts`：登录 / 注册前端校验逻辑，当前返回稳定错误 key，再由页面按当前语言解析成文案。
 - `src/index.css`：浅色未来感主题、布局、玻璃质感、动画与响应式样式。
 
@@ -25,3 +30,6 @@
 - 修复表单校验文案不会随中英切换同步更新的问题：错误状态改为存储稳定 key，由当前语言字典实时解析，避免出现中文页面混杂英文报错或英文页面混杂中文报错。
 - 修复字段在继续输入但仍不合法时错误提示被提前清空的问题：仅在已有错误的字段上进行实时重算，同时保留密码与确认密码的联动校验。
 - 忽略 Playwright 与本地运行调试产物，避免浏览器调试文件污染仓库。
+- 接入前端真实认证流程：新增 AuthProvider/useAuth、`/api/auth/*` 请求封装、登录/注册成功后的 `/inbox` 路由跳转，以及带退出登录的最小受保护页面。
+- 为认证流程补充路由守卫与统一错误反馈：未登录访问 `/inbox` 自动回跳登录页，登录/注册接口错误可回填字段并显示浅色风格状态提示。
+- 新增受保护页面的浅色卡片样式与会话状态展示，让登录后落点仍与原有 MailPilot 视觉体系保持一致。

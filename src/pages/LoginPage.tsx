@@ -1,13 +1,16 @@
 import { Mail } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { AuthShell } from '../components/auth/AuthShell'
 import { CheckboxField } from '../components/ui/CheckboxField'
 import { InputField } from '../components/ui/InputField'
 import { PasswordField } from '../components/ui/PasswordField'
 import { StatusBanner } from '../components/ui/StatusBanner'
 import { ThirdPartyButton } from '../components/ui/ThirdPartyButton'
-import type { AuthPageProps, FormBanner, LoginFormData, LoginFormErrors } from '../types/auth'
+import { useAuth } from '../context/AuthProvider'
+import { resolveAuthFeedback } from '../lib/authFeedback'
+import { resolveFieldError } from '../lib/formErrors'
+import type { AuthPageProps, LoginFormData, LoginFormErrors, StatusBannerState } from '../types/auth'
 import { validateLogin } from '../utils/validation'
 
 const initialState: LoginFormData = {
@@ -18,25 +21,15 @@ const initialState: LoginFormData = {
 
 const initialErrors: LoginFormErrors = {}
 
-const wait = (duration: number) => new Promise((resolve) => setTimeout(resolve, duration))
-
 export function LoginPage({ locale, setLocale, copy }: AuthPageProps) {
+  const navigate = useNavigate()
+  const { login } = useAuth()
   const [formData, setFormData] = useState<LoginFormData>(initialState)
   const [errors, setErrors] = useState<LoginFormErrors>(initialErrors)
-  const [banner, setBanner] = useState<FormBanner | null>(null)
+  const [banner, setBanner] = useState<StatusBannerState | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
-
-  const bannerMessage =
-    banner?.key === 'success'
-      ? copy.login.successMessage
-      : banner?.key === 'forgot'
-        ? copy.login.forgotFeedback
-      : banner?.key === 'google'
-          ? copy.common.googleFeedback
-          : null
-
-  const emailError = errors.email ? copy.validation[errors.email] : undefined
-  const passwordError = errors.password ? copy.validation[errors.password] : undefined
+  const emailError = resolveFieldError(errors.email, copy.validation)
+  const passwordError = resolveFieldError(errors.password, copy.validation)
 
   const updateField = <K extends keyof LoginFormData>(field: K, value: LoginFormData[K]) => {
     const nextFormData = { ...formData, [field]: value }
@@ -45,7 +38,7 @@ export function LoginPage({ locale, setLocale, copy }: AuthPageProps) {
     setFormData(nextFormData)
     setErrors((current) => ({
       ...current,
-      [field]: current[field] ? nextErrors[field] : undefined,
+      [field]: current[field] !== undefined ? nextErrors[field] : undefined,
     }))
     setBanner(null)
   }
@@ -61,9 +54,24 @@ export function LoginPage({ locale, setLocale, copy }: AuthPageProps) {
     }
 
     setIsSubmitting(true)
-    await wait(850)
-    setIsSubmitting(false)
-    setBanner({ tone: 'success', key: 'success' })
+    try {
+      const result = await login({
+        email: formData.email.trim(),
+        password: formData.password,
+        remember: formData.remember,
+      })
+
+      if (result.ok) {
+        navigate('/inbox', { replace: true })
+        return
+      }
+
+      const feedback = resolveAuthFeedback(locale, result.error, copy.validation)
+      setErrors(feedback.fieldErrors)
+      setBanner({ tone: 'error', message: feedback.message })
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -80,7 +88,7 @@ export function LoginPage({ locale, setLocale, copy }: AuthPageProps) {
           <p>{copy.login.subtitle}</p>
         </div>
 
-        {banner && bannerMessage ? <StatusBanner tone={banner.tone} message={bannerMessage} /> : null}
+        {banner ? <StatusBanner tone={banner.tone} message={banner.message} /> : null}
 
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
           <InputField
@@ -117,7 +125,12 @@ export function LoginPage({ locale, setLocale, copy }: AuthPageProps) {
             <button
               type="button"
               className="text-link"
-              onClick={() => setBanner({ tone: 'info', key: 'forgot' })}
+              onClick={() =>
+                setBanner({
+                  tone: 'info',
+                  message: copy.login.forgotFeedback,
+                })
+              }
             >
               {copy.login.forgotPassword}
             </button>
@@ -134,7 +147,7 @@ export function LoginPage({ locale, setLocale, copy }: AuthPageProps) {
 
         <ThirdPartyButton
           label={copy.common.googleAction}
-          onClick={() => setBanner({ tone: 'info', key: 'google' })}
+          onClick={() => setBanner({ tone: 'info', message: copy.common.googleFeedback })}
         />
 
         <p className="auth-card__footer">

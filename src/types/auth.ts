@@ -105,9 +105,17 @@ export interface ValidationCopy {
 }
 
 export type ValidationMessageKey = keyof ValidationCopy
+export type FieldErrorValue = ValidationMessageKey | string
 
-export type LoginFormErrors = Partial<Record<keyof LoginFormData, ValidationMessageKey>>
-export type RegisterFormErrors = Partial<Record<keyof RegisterFormData, ValidationMessageKey>>
+export type LoginFormErrors = Partial<Record<keyof LoginFormData, FieldErrorValue>>
+export type RegisterFormErrors = Partial<Record<keyof RegisterFormData, FieldErrorValue>>
+
+export type StatusBannerTone = 'success' | 'info' | 'error'
+
+export interface StatusBannerState {
+  tone: StatusBannerTone
+  message: string
+}
 
 export interface LocaleMessages {
   common: CommonCopy
@@ -121,9 +129,4 @@ export interface AuthPageProps {
   locale: Locale
   setLocale: (locale: Locale) => void
   copy: LocaleMessages
-}
-
-export interface FormBanner {
-  tone: 'success' | 'info'
-  key: 'success' | 'forgot' | 'google'
 }
