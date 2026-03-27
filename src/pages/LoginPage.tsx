@@ -1,0 +1,129 @@
+import { Mail } from 'lucide-react'
+import { type FormEvent, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { AuthShell } from '../components/auth/AuthShell'
+import { CheckboxField } from '../components/ui/CheckboxField'
+import { InputField } from '../components/ui/InputField'
+import { PasswordField } from '../components/ui/PasswordField'
+import { StatusBanner } from '../components/ui/StatusBanner'
+import { ThirdPartyButton } from '../components/ui/ThirdPartyButton'
+import type { AuthPageProps, FormBanner, LoginFormData, LoginFormErrors } from '../types/auth'
+import { validateLogin } from '../utils/validation'
+
+const initialState: LoginFormData = {
+  email: '',
+  password: '',
+  remember: true,
+}
+
+const initialErrors: LoginFormErrors = {}
+
+const wait = (duration: number) => new Promise((resolve) => setTimeout(resolve, duration))
+
+export function LoginPage({ locale, setLocale, copy }: AuthPageProps) {
+  const [formData, setFormData] = useState<LoginFormData>(initialState)
+  const [errors, setErrors] = useState<LoginFormErrors>(initialErrors)
+  const [banner, setBanner] = useState<FormBanner | null>(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const nextErrors = validateLogin(formData, copy.validation)
+    setErrors(nextErrors)
+
+    if (Object.keys(nextErrors).length > 0) {
+      setBanner(null)
+      return
+    }
+
+    setIsSubmitting(true)
+    await wait(850)
+    setIsSubmitting(false)
+    setBanner({ tone: 'success', message: copy.login.successMessage })
+  }
+
+  return (
+    <AuthShell
+      locale={locale}
+      onLocaleChange={setLocale}
+      copy={copy}
+      pageBadge={copy.login.badge}
+    >
+      <section className="auth-card">
+        <div className="auth-card__header">
+          <span className="auth-card__badge">{copy.login.badge}</span>
+          <h2>{copy.login.title}</h2>
+          <p>{copy.login.subtitle}</p>
+        </div>
+
+        {banner ? <StatusBanner banner={banner} /> : null}
+
+        <form className="auth-form" onSubmit={handleSubmit} noValidate>
+          <InputField
+            id="login-email"
+            label={copy.login.emailLabel}
+            type="email"
+            value={formData.email}
+            placeholder={copy.login.emailPlaceholder}
+            autoComplete="email"
+            icon={Mail}
+            error={errors.email}
+            onChange={(event) => {
+              const email = event.target.value
+              setFormData((current) => ({ ...current, email }))
+              setErrors((current) => ({ ...current, email: undefined }))
+              setBanner(null)
+            }}
+          />
+
+          <PasswordField
+            id="login-password"
+            label={copy.login.passwordLabel}
+            placeholder={copy.login.passwordPlaceholder}
+            value={formData.password}
+            error={errors.password}
+            onChange={(password) => {
+              setFormData((current) => ({ ...current, password }))
+              setErrors((current) => ({ ...current, password: undefined }))
+              setBanner(null)
+            }}
+          />
+
+          <div className="auth-form__row">
+            <CheckboxField
+              id="remember-me"
+              checked={formData.remember}
+              label={copy.login.remember}
+              onChange={(remember) => setFormData((current) => ({ ...current, remember }))}
+            />
+
+            <button
+              type="button"
+              className="text-link"
+              onClick={() => setBanner({ tone: 'info', message: copy.login.forgotFeedback })}
+            >
+              {copy.login.forgotPassword}
+            </button>
+          </div>
+
+          <button type="submit" className="primary-button" disabled={isSubmitting}>
+            {isSubmitting ? copy.common.loading : copy.login.submit}
+          </button>
+        </form>
+
+        <div className="separator" aria-hidden="true">
+          <span>{copy.common.orContinue}</span>
+        </div>
+
+        <ThirdPartyButton label={copy.common.googleAction} />
+
+        <p className="auth-card__footer">
+          {copy.login.switchPrompt}{' '}
+          <Link to="/register" className="text-link text-link--inline">
+            {copy.login.switchAction}
+          </Link>
+        </p>
+      </section>
+    </AuthShell>
+  )
+}
