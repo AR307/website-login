@@ -104,15 +104,19 @@ export function createAuthRouter(provider: AuthProvider, cookies: CookieConfig):
   router.get('/me', async (request: Request, response: Response) => {
     const session = toAuthSession(readSessionFromCookies(request.cookies ?? {}, cookies))
     if (!session.accessToken && !session.refreshToken) {
-      response.status(401).json({
-        code: 'UNAUTHORIZED',
-        message: 'No active session found.',
-      } satisfies AuthErrorResponse)
+      clearAuthCookies(response, cookies)
+      response.status(204).send()
       return
     }
 
     const result = await provider.me(session)
     if (!result.ok) {
+      if (result.error.code === 'UNAUTHORIZED') {
+        clearAuthCookies(response, cookies)
+        response.status(204).send()
+        return
+      }
+
       respondWithFailure(response, result.error)
       return
     }

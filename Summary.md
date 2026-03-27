@@ -43,3 +43,4 @@
 - BFF 增加 mock / upstream 双认证提供器：本地默认可直接跑通演示账号，后续可通过环境变量映射到真实主后端模块。
 - 修正认证错误国际化细节：BFF 优先返回稳定错误 key，前端统一按当前语言解析 banner 与字段错误，避免中文界面出现英文认证报错。
 - 收敛 Cookie 记住我语义：`remember=false` 仅写会话级主 Cookie，`remember=true` 才追加持久 refresh Cookie，避免旧 refresh Cookie 污染新的短会话登录。
+- 修复访客打开登录 / 注册页时浏览器控制台出现 `/api/auth/me` 401 噪音的问题：BFF 对“未登录”会话探测改为返回 204，前端按游客态处理，不再制造误导性的红色报错。

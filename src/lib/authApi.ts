@@ -128,8 +128,50 @@ export const loginWithAuth = (body: LoginRequestBody, locale: Locale) =>
 export const registerWithAuth = (body: RegisterRequestBody, locale: Locale) =>
   requestAuth('/register', { method: 'POST', body: JSON.stringify(body) }, locale)
 
-export const fetchCurrentUser = (locale: Locale) =>
-  requestAuth('/me', { method: 'GET' }, locale)
+export const fetchCurrentUser = async (locale: Locale): Promise<AuthProviderResult> => {
+  try {
+    const response = await fetch(`${AUTH_BASE_URL}/me`, {
+      method: 'GET',
+      credentials: 'include',
+      headers: buildHeaders(locale, false),
+    })
+
+    if (response.status === 204) {
+      return {
+        ok: false,
+        error: {
+          code: 'UNAUTHORIZED',
+        },
+      }
+    }
+
+    const payload = await parseBody(response)
+
+    if (!response.ok) {
+      return { ok: false, error: normalizeError(response.status, payload) }
+    }
+
+    if (isAuthSuccessResponse(payload)) {
+      return { ok: true, user: payload.user }
+    }
+
+    return {
+      ok: false,
+      error: {
+        code: 'UNKNOWN_ERROR',
+        message: 'Unexpected auth response.',
+      },
+    }
+  } catch {
+    return {
+      ok: false,
+      error: {
+        code: 'UPSTREAM_UNAVAILABLE',
+        message: undefined,
+      },
+    }
+  }
+}
 
 export const logoutWithAuth = async (locale: Locale): Promise<void> => {
   try {
