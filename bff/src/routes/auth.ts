@@ -118,7 +118,7 @@ export function createAuthRouter(provider: AuthProvider, cookies: CookieConfig):
     }
 
     if (result.session) {
-      writeAuthCookies(response, cookies, result.session, true)
+      writeAuthCookies(response, cookies, result.session, Boolean(request.cookies?.[cookies.refreshName]))
     }
 
     response.status(200).json({ user: result.user })

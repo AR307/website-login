@@ -19,13 +19,13 @@ export function validateLoginInput(input: Partial<LoginRequestBody>): AuthErrorR
   let fieldErrors: FieldErrors = {}
 
   if (!isNonEmptyString(input.email)) {
-    fieldErrors = addFieldError(fieldErrors, 'email', 'Email is required.')
+    fieldErrors = addFieldError(fieldErrors, 'email', 'emailRequired')
   } else if (!isEmailFormat(input.email.trim())) {
-    fieldErrors = addFieldError(fieldErrors, 'email', 'Please enter a valid email address.')
+    fieldErrors = addFieldError(fieldErrors, 'email', 'invalidEmail')
   }
 
   if (!isNonEmptyString(input.password)) {
-    fieldErrors = addFieldError(fieldErrors, 'password', 'Password is required.')
+    fieldErrors = addFieldError(fieldErrors, 'password', 'passwordRequired')
   }
 
   if (Object.keys(fieldErrors).length === 0) {
@@ -34,7 +34,6 @@ export function validateLoginInput(input: Partial<LoginRequestBody>): AuthErrorR
 
   return {
     code: 'VALIDATION_ERROR',
-    message: 'Please fix the highlighted fields and try again.',
     fieldErrors,
   }
 }
@@ -43,19 +42,19 @@ export function validateRegisterInput(input: Partial<RegisterRequestBody>): Auth
   let fieldErrors: FieldErrors = {}
 
   if (!isNonEmptyString(input.email)) {
-    fieldErrors = addFieldError(fieldErrors, 'email', 'Email is required.')
+    fieldErrors = addFieldError(fieldErrors, 'email', 'emailRequired')
   } else if (!isEmailFormat(input.email.trim())) {
-    fieldErrors = addFieldError(fieldErrors, 'email', 'Please enter a valid email address.')
+    fieldErrors = addFieldError(fieldErrors, 'email', 'invalidEmail')
   }
 
   if (!isNonEmptyString(input.username)) {
-    fieldErrors = addFieldError(fieldErrors, 'username', 'Username is required.')
+    fieldErrors = addFieldError(fieldErrors, 'username', 'usernameRequired')
   }
 
   if (!isNonEmptyString(input.password)) {
-    fieldErrors = addFieldError(fieldErrors, 'password', 'Password is required.')
+    fieldErrors = addFieldError(fieldErrors, 'password', 'passwordRequired')
   } else if (input.password.trim().length < 8) {
-    fieldErrors = addFieldError(fieldErrors, 'password', 'Password must be at least 8 characters.')
+    fieldErrors = addFieldError(fieldErrors, 'password', 'passwordLength')
   }
 
   if (Object.keys(fieldErrors).length === 0) {
@@ -64,7 +63,6 @@ export function validateRegisterInput(input: Partial<RegisterRequestBody>): Auth
 
   return {
     code: 'VALIDATION_ERROR',
-    message: 'Please fix the highlighted fields and try again.',
     fieldErrors,
   }
 }

@@ -2,11 +2,12 @@
 
 ## 项目简介
 - 项目类型：邮件助手认证原型
-- 技术栈：React + Vite + TypeScript + React Router
-- 目标：实现一个浅色未来感的登录 / 注册界面，支持中英整页切换，强调简洁、大气与有趣味的首次使用体验。
+- 技术栈：React + Vite + TypeScript + React Router + Express BFF
+- 目标：实现一个浅色未来感的登录 / 注册界面，并通过同仓 BFF 落地登录、注册、会话恢复与登出闭环，支持中英整页切换。
 
 ## 代码架构
-- `src/App.tsx`：应用入口路由，负责登录/注册路由、页面标题与全局语言状态。
+- `src/App.tsx`：应用入口路由，负责登录/注册/收件箱路由、页面标题与全局语言状态。
+- `shared/auth.ts`：前后端共享认证契约，统一用户类型、请求体和错误响应结构。
 - `src/content/messages.ts`：中英文案中心，统一管理品牌文案、表单文案和校验文案。
 - `src/components/auth/AuthShell.tsx`：认证页共享外壳，负责品牌展示区、语言切换与双栏布局。
 - `src/components/ui/*`：表单输入、密码显隐、复选框、状态提示、第三方按钮等基础 UI。
@@ -19,6 +20,10 @@
 - `src/lib/authFeedback.ts` / `src/lib/formErrors.ts`：认证失败反馈与字段错误消息归一化工具。
 - `src/utils/validation.ts`：登录 / 注册前端校验逻辑，当前返回稳定错误 key，再由页面按当前语言解析成文案。
 - `src/index.css`：浅色未来感主题、布局、玻璃质感、动画与响应式样式。
+- `bff/src/app.ts`：BFF 应用入口，负责中间件、健康检查、认证路由挂载与生产环境静态托管。
+- `bff/src/routes/auth.ts`：`/api/auth/login`、`/register`、`/me`、`/logout` 四个认证接口。
+- `bff/src/auth/*`：Cookie 读写、输入校验、认证提供器抽象，以及 mock / upstream 两种认证来源适配。
+- `bff/src/config.ts`：BFF 环境配置与 Cookie/上游接口路径管理。
 
 ## 更新记录
 - 初始化 React + Vite(TypeScript) 项目结构，并重建为邮件助手认证原型基础架构。
@@ -33,3 +38,8 @@
 - 接入前端真实认证流程：新增 AuthProvider/useAuth、`/api/auth/*` 请求封装、登录/注册成功后的 `/inbox` 路由跳转，以及带退出登录的最小受保护页面。
 - 为认证流程补充路由守卫与统一错误反馈：未登录访问 `/inbox` 自动回跳登录页，登录/注册接口错误可回填字段并显示浅色风格状态提示。
 - 新增受保护页面的浅色卡片样式与会话状态展示，让登录后落点仍与原有 MailPilot 视觉体系保持一致。
+- 新增同仓 Express BFF：提供 `/api/auth/login`、`/api/auth/register`、`/api/auth/me`、`/api/auth/logout`，并用 HttpOnly Cookie 承接前端会话。
+- 根脚本升级为双进程开发模式：`npm run dev` 同时启动 Vite 与 BFF，`vite.config.ts` 新增 `/api` 代理，`npm run build` 同时产出 Web 与 BFF 构建结果。
+- BFF 增加 mock / upstream 双认证提供器：本地默认可直接跑通演示账号，后续可通过环境变量映射到真实主后端模块。
+- 修正认证错误国际化细节：BFF 优先返回稳定错误 key，前端统一按当前语言解析 banner 与字段错误，避免中文界面出现英文认证报错。
+- 收敛 Cookie 记住我语义：`remember=false` 仅写会话级主 Cookie，`remember=true` 才追加持久 refresh Cookie，避免旧 refresh Cookie 污染新的短会话登录。

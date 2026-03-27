@@ -132,10 +132,6 @@ export class MockAuthProvider implements AuthProvider {
         ok: false,
         error: {
           code: 'EMAIL_ALREADY_EXISTS',
-          message: 'That email is already in use.',
-          fieldErrors: {
-            email: 'This email is already registered.',
-          },
         },
       }
     }
@@ -216,7 +212,7 @@ export class MockAuthProvider implements AuthProvider {
 
   private createSession(userId: string, remember: boolean): AuthProviderSession {
     const accessToken = randomUUID()
-    const refreshToken = randomUUID()
+    const refreshToken = remember ? randomUUID() : undefined
 
     this.sessions.set(accessToken, {
       userId,
@@ -226,7 +222,9 @@ export class MockAuthProvider implements AuthProvider {
       expiresAt: remember ? new Date(Date.now() + 1000 * 60 * 60 * 24 * 30).toISOString() : undefined,
     })
 
-    this.sessions.set(refreshToken, this.sessions.get(accessToken)!)
+    if (refreshToken) {
+      this.sessions.set(refreshToken, this.sessions.get(accessToken)!)
+    }
 
     return {
       accessToken,

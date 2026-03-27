@@ -49,8 +49,8 @@ export const resolveAuthFeedback = (
   validationCopy: ValidationCopy,
 ): ResolvedAuthFeedback => {
   const message =
-    error.message ??
     AUTH_ERROR_MESSAGES[locale][error.code] ??
+    error.message ??
     AUTH_ERROR_MESSAGES[locale].UNKNOWN_ERROR
 
   const fieldErrors: Partial<Record<AuthField, string>> = {}

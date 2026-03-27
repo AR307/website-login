@@ -18,6 +18,60 @@ interface StoredSession {
   upstreamRefreshToken?: string
 }
 
+function normalizeFieldErrorValue(field: 'email' | 'password' | 'username', value: unknown): string | undefined {
+  if (typeof value !== 'string') {
+    return undefined
+  }
+
+  const normalized = value.trim().toLowerCase()
+
+  if (!normalized) {
+    return undefined
+  }
+
+  if (field === 'email') {
+    if (normalized === 'email is required.' || normalized === 'email is required') {
+      return 'emailRequired'
+    }
+
+    if (
+      normalized === 'please enter a valid email address.' ||
+      normalized === 'please enter a valid email address'
+    ) {
+      return 'invalidEmail'
+    }
+
+    if (
+      normalized === 'this email is already registered.' ||
+      normalized === 'that email is already in use.' ||
+      normalized === 'email already exists.'
+    ) {
+      return 'EMAIL_ALREADY_EXISTS'
+    }
+  }
+
+  if (field === 'password') {
+    if (normalized === 'password is required.' || normalized === 'password is required') {
+      return 'passwordRequired'
+    }
+
+    if (
+      normalized === 'password must be at least 8 characters.' ||
+      normalized === 'password must be at least 8 characters'
+    ) {
+      return 'passwordLength'
+    }
+  }
+
+  if (field === 'username') {
+    if (normalized === 'username is required.' || normalized === 'username is required') {
+      return 'usernameRequired'
+    }
+  }
+
+  return value
+}
+
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
@@ -119,9 +173,9 @@ function buildErrorFromStatus(
   const normalizedFieldErrors =
     fieldErrors && Object.keys(fieldErrors).length > 0
       ? {
-          email: typeof fieldErrors.email === 'string' ? fieldErrors.email : undefined,
-          password: typeof fieldErrors.password === 'string' ? fieldErrors.password : undefined,
-          username: typeof fieldErrors.username === 'string' ? fieldErrors.username : undefined,
+          email: normalizeFieldErrorValue('email', fieldErrors.email),
+          password: normalizeFieldErrorValue('password', fieldErrors.password),
+          username: normalizeFieldErrorValue('username', fieldErrors.username),
         }
       : undefined
 

@@ -15,6 +15,16 @@ function buildCookieOptions(config: CookieConfig, remember: boolean, isRefresh =
   }
 }
 
+function buildClearCookieOptions(config: CookieConfig): CookieOptions {
+  return {
+    httpOnly: true,
+    sameSite: config.sameSite,
+    secure: config.secure,
+    domain: config.domain,
+    path: config.path,
+  }
+}
+
 export function writeAuthCookies(
   response: Response,
   config: CookieConfig,
@@ -23,27 +33,17 @@ export function writeAuthCookies(
 ): void {
   response.cookie(config.sessionName, session.accessToken, buildCookieOptions(config, remember))
 
-  if (session.refreshToken) {
+  if (remember && session.refreshToken) {
     response.cookie(config.refreshName, session.refreshToken, buildCookieOptions(config, remember, true))
+    return
   }
+
+  response.clearCookie(config.refreshName, buildClearCookieOptions(config))
 }
 
 export function clearAuthCookies(response: Response, config: CookieConfig): void {
-  response.clearCookie(config.sessionName, {
-    httpOnly: true,
-    sameSite: config.sameSite,
-    secure: config.secure,
-    domain: config.domain,
-    path: config.path,
-  })
-
-  response.clearCookie(config.refreshName, {
-    httpOnly: true,
-    sameSite: config.sameSite,
-    secure: config.secure,
-    domain: config.domain,
-    path: config.path,
-  })
+  response.clearCookie(config.sessionName, buildClearCookieOptions(config))
+  response.clearCookie(config.refreshName, buildClearCookieOptions(config))
 }
 
 export function readSessionFromCookies(
